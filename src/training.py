@@ -2,7 +2,7 @@ import numpy as np
 import joblib
 from pathlib import Path
 from sklearn.model_selection import GroupShuffleSplit
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.model_selection import GridSearchCV
 
 def split_data(
@@ -104,10 +104,11 @@ def tune_model(
     grid = GridSearchCV(
         model,
         grid_params,
-        cv = GroupKFold(n_splits=n_splits),
+        cv = StratifiedGroupKFold(n_splits=n_splits),
         n_jobs=-1,
         scoring = scoring,
-        verbose=2
+        verbose=2,
+        return_train_score=True
     )
 
     grid.fit(X_train,y_train,groups=groups_train)

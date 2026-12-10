@@ -1,5 +1,7 @@
+import numpy as np
 import wfdb
 from pathlib import Path
+from scipy.signal import butter, sosfiltfilt
 
 def load_data(data_dir:str | Path) -> list[dict]:
 
@@ -60,10 +62,53 @@ def load_data(data_dir:str | Path) -> list[dict]:
     return record_info
 
 
+
+def bandpass_filter(
+        record_info:list[dict],
+        N:int=4,
+        Wn:list=[0.5,40],
+        fs:int=360
+) -> list[dict]:
+
+    """
+    各レコードの心電図信号にバンドパスフィルタを適用する関数
+
+    Args:
+        record_info: 各レコードの情報を格納した辞書のリスト
+        N: フィルタの次数
+        Wn: 正規化されたカットオフ周波数のリスト（[low, high]）
+        fs: サンプリング周波数（Hz）
+
+    Returns:
+        
+    """
+    
+    sos = butter(
+        N=N,
+        Wn=Wn,
+        btype="bandpass",
+        fs=fs,
+        output="sos"
+    )
+
+    fltered_record_info = []
+    
+    for record in record_info:
+        new_record = record.copy()
+
+        signal = new_record["signal"]
+        filtered_signal = sosfiltfilt(sos,signal)
+        new_record["signal"] = filtered_signal
+
+        fltered_record_info.append(new_record)
+
+    return fltered_record_info
+
+
 def extract_beat(
         record_info: list[dict],
         before_sec:float = 0.3,
-        after_sec:float = 0.6
+        after_sec:float = 0.5
 ) -> list[dict]:
 
     """
@@ -117,3 +162,5 @@ def extract_beat(
             })
     
     return beat_data
+
+

@@ -115,6 +115,9 @@ def tune_model(
 
     return grid
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
+MODEL_DIR = ROOT_DIR / "models"
+
 def save_model(model,model_name:str) -> None:
     """
     学習済みモデルを保存する関数
@@ -127,7 +130,17 @@ def save_model(model,model_name:str) -> None:
         None
     """
 
-    ROOT_DIR = Path(__file__).resolve().parent.parent
-    MODEL_DIR = ROOT_DIR / "models"
-
     joblib.dump(model, MODEL_DIR/f"{model_name}.joblib")
+
+def load_model(model_name:str):
+    """
+    学習済みモデルを読み込む関数
+
+    Args:
+        model_name: 読み込むモデルの名前
+
+    Returns:
+        学習済みモデル
+    """
+
+    return joblib.load(MODEL_DIR/f"{model_name}.joblib")

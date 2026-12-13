@@ -118,29 +118,36 @@ def tune_model(
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = ROOT_DIR / "models"
 
-def save_model(model,model_name:str) -> None:
+def save_model(model,model_name:str,directory:str="") -> None:
     """
     学習済みモデルを保存する関数
 
     Args:
         model: 保存する学習済みモデル
         model_name: 保存するモデルの名前
+        directory: 保存先のディレクトリ
 
     Returns:
         None
     """
+    
+    save_dir = MODEL_DIR / directory  if directory else MODEL_DIR
 
-    joblib.dump(model, MODEL_DIR/f"{model_name}.joblib")
+    save_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, save_dir/f"{model_name}.joblib")
 
-def load_model(model_name:str):
+def load_model(model_name:str,directory:str="") -> object:
     """
     学習済みモデルを読み込む関数
 
     Args:
         model_name: 読み込むモデルの名前
+        directory: 読み込むモデルが保存されているディレクトリ
 
     Returns:
         学習済みモデル
     """
 
-    return joblib.load(MODEL_DIR/f"{model_name}.joblib")
+    load_dir = MODEL_DIR / directory if directory else MODEL_DIR
+
+    return joblib.load(load_dir/f"{model_name}.joblib")

@@ -1,0 +1,5 @@
+experiment_name,model,filter,normalize,add_feature,params,accuracy,precision,recall,f1,best_cv_mean_train_score,best_cv_std_train_score,best_cv_mean_val_score,best_cv_std_val_score
+baseline_rf,RandomForestClassifier,none,none,[],"{'max_depth': None, 'n_estimators': 50}",0.9746268656716418,1.0,0.8129910948140388,0.8968506212077434,0.9998737726208919,0.0001229178381041606,0.7314094225713816,0.14945696098639308
+min_rf,RandomForestClassifier,none,none,['min'],"{'max_depth': None, 'n_estimators': 50}",0.9770433546552949,1.0,0.8308014667365112,0.90758226037196,0.9998737637894853,0.0001229194443730185,0.7385268633497327,0.11811129043013961
+max_rf,RandomForestClassifier,none,none,['max'],"{'max_depth': None, 'n_estimators': 50}",0.9734896943852168,1.0,0.8046097433211106,0.8917271407837446,0.9998719052783598,0.00012331330731577732,0.7210382262347876,0.11764869251009549
+min_max_rf,RandomForestClassifier,none,none,"['min', 'max']","{'max_depth': None, 'n_estimators': 50}",0.9752665245202559,1.0,0.8177056050288108,0.8997118155619597,0.999844050523824,0.00014131641222329218,0.7192786994053767,0.13740948179684354

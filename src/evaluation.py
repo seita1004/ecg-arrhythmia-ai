@@ -61,8 +61,7 @@ def evaluate_cv(grid:GridSearchCV) -> dict[str,float]:
 
     return evaluation_cv
 
-
-def plt_confusion_matrix(y_pred:np.ndarray,y_true:np.ndarray) -> None:
+def plot_confusion_matrix(y_pred:np.ndarray,y_true:np.ndarray) -> None:
 
     """
     混合行列をプロットする関数
@@ -79,6 +78,12 @@ def plt_confusion_matrix(y_pred:np.ndarray,y_true:np.ndarray) -> None:
     disp = ConfusionMatrixDisplay(confusion_matrix=cm,display_labels=["N","V"])
     disp.plot(cmap="Blues")
     plt.show()
+
+
+# ルートディレクトリと結果保存用ディレクトリのパスを設定
+ROOT_DIR = Path(__file__).resolve().parent.parent
+RESULTS_DIR = ROOT_DIR / "results"
+path = RESULTS_DIR / "experiment_results.csv"
 
 def save_experiment_results(
         experiment_name:str,
@@ -121,11 +126,6 @@ def save_experiment_results(
 
     experiment_results_df = pd.DataFrame([experiment_results_dir])
 
-    # ルートディレクトリと結果保存用ディレクトリのパスを設定
-    ROOT_DIR = Path(__file__).resolve().parent.parent
-    RESULTS_DIR = ROOT_DIR / "results"
-    path = RESULTS_DIR / "experiment_results.csv"
-
     # 既存のCSVファイルに追記する
     # mode = "a"は追記モード、index=Falseはインデックスを保存しない
     experiment_results_df.to_csv(
@@ -134,6 +134,72 @@ def save_experiment_results(
         index=False,
         header=not path.exists()
     )
+
+def load_experiment_results() -> pd.DataFrame:
+    """
+    保存された実験結果を読み込む関数
+
+    Returns:
+        pd.DataFrame: 読み込んだ実験結果のDataFrame
+    """
+
+    experiment_results_df = pd.read_csv(path)
+
+    return experiment_results_df
+
+
+def plot_experiment_results(results_df:pd.DataFrame) -> None:
+    """
+    実験結果をプロットする関数
+
+    Args:
+        results_df: 実験結果を格納したDataFrame
+
+    Returns:
+        None
+    """
+    
+    experiment_names = results_df["experiment_name"]
+    f1_scores = results_df["f1"]
+    recall_scores = results_df["recall"]
+    accuracy_scores = results_df["accuracy"]
+    precision_scores = results_df["precision"]
+    mean_val_score = results_df["best_cv_mean_val_score"]
+    std_val_score = results_df["best_cv_std_val_score"]
+
+    #汎化性能の比較
+    plt.figure(figsize=(8, 4))
+    plt.plot(experiment_names, f1_scores, marker='o', label='F1 Score')
+    plt.plot(experiment_names, recall_scores, marker='s', label='Recall')
+    plt.plot(experiment_names, accuracy_scores, marker='^', label='Accuracy')
+    plt.plot(experiment_names, precision_scores, marker='x', label='Precision')
+    plt.title('Validation Scores for Different Experiments')
+    plt.xlabel('Experiment')
+    plt.ylabel('Score')
+    plt.grid(axis="y",linestyle='-',alpha=0.3)
+    plt.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
+    plt.show()
+
+    #クロスバリデーションの比較
+    plt.figure(figsize=(8, 4))
+    plt.errorbar(
+        experiment_names,
+        mean_val_score, 
+        yerr=std_val_score,
+        fmt="o-",
+        capsize=5,
+        label='Mean ± Std',
+    )
+    plt.title("Cross-Validation Scores for Different Experiments")
+    plt.xlabel("Experiment")
+    plt.ylabel("Score")
+    plt.grid(axis="y",linestyle='-',alpha=0.3)
+    plt.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
+    plt.show()
+
+
+
+    
 
 
 
